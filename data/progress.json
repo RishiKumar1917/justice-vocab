@@ -1,0 +1,29 @@
+{
+  "words": {
+    "49": {
+      "box": 0,
+      "correct": 0,
+      "wrong": 1,
+      "lastSeen": "2026-12-01T21:33:46.315Z"
+    },
+    "60": {
+      "box": 1,
+      "correct": 1,
+      "wrong": 0,
+      "lastSeen": "2026-12-01T21:33:45.275Z"
+    },
+    "96": {
+      "box": 1,
+      "correct": 1,
+      "wrong": 0,
+      "lastSeen": "2026-12-01T21:33:46.947Z"
+    }
+  },
+  "stats": {
+    "sessions": 0,
+    "totalCorrect": 2,
+    "totalAnswered": 3,
+    "dailyStreak": 1,
+    "lastActiveDate": "2026-12-02"
+  }
+}

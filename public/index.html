@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Daily Vocab Trainer</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <h1>Daily Vocab</h1>
+          <p class="subtitle" id="headerCount">118 words ready</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">
+          <span id="themeIcon">☀️</span>
+        </button>
+        <button class="pill-btn primary-pill" id="openAddWordBtn" type="button">+ Add Word</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- HOME VIEW -->
+      <section id="view-home" class="view active" aria-labelledby="homeHeading">
+        <div class="hero-card">
+          <div class="hero-top">
+            <div>
+              <span class="eyebrow">Your Mastery</span>
+              <h2 id="homeHeading">Daily Progress</h2>
+            </div>
+            <div class="streak-badge" id="streakBadge">🔥 0 day streak</div>
+          </div>
+
+          <div class="progress-overview">
+            <div class="ring-wrap" aria-label="Mastery percentage">
+              <svg viewBox="0 0 120 120" class="mastery-ring">
+                <circle class="ring-track" cx="60" cy="60" r="50" />
+                <circle class="ring-fill" id="masteryRingFill" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+              </svg>
+              <div class="ring-center">
+                <strong id="masteryPercent">0%</strong>
+                <span>Mastered</span>
+              </div>
+            </div>
+
+            <div class="stat-grid">
+              <div class="stat-item">
+                <span class="stat-dot mastered"></span>
+                <div>
+                  <strong id="statMastered">0</strong>
+                  <small>Mastered</small>
+                </div>
+              </div>
+              <div class="stat-item">
+                <span class="stat-dot learning"></span>
+                <div>
+                  <strong id="statLearning">0</strong>
+                  <small>Learning</small>
+                </div>
+              </div>
+              <div class="stat-item">
+                <span class="stat-dot unseen"></span>
+                <div>
+                  <strong id="statUnseen">0</strong>
+                  <small>Unseen</small>
+                </div>
+              </div>
+              <div class="stat-item">
+                <span class="stat-dot accuracy"></span>
+                <div>
+                  <strong id="statAccuracy">—</strong>
+                  <small>Accuracy</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <label for="scopeSelect" class="panel-title">Study Scope</label>
+            <span class="scope-count" id="scopeCountLabel">118 words</span>
+          </div>
+          <select id="scopeSelect" class="select-input">
+            <option value="all">All Words (118)</option>
+            <option value="weak">Weak / Missed Words</option>
+            <option value="unseen">Unseen Words</option>
+          </select>
+        </div>
+
+        <div class="mode-grid">
+          <button class="mode-card sprint" id="launchSprintBtn" type="button">
+            <span class="mode-icon">⚡</span>
+            <div class="mode-text">
+              <strong>Daily 10-Word Sprint</strong>
+              <small>Prioritizes weak &amp; unseen words</small>
+            </div>
+            <span class="mode-arrow">→</span>
+          </button>
+
+          <button class="mode-card" id="launchQuizBtn" type="button">
+            <span class="mode-icon">🎯</span>
+            <div class="mode-text">
+              <strong>Multiple-Choice Quiz</strong>
+              <small>Word, meaning &amp; synonym match</small>
+            </div>
+            <span class="mode-arrow">→</span>
+          </button>
+
+          <button class="mode-card" id="launchCardsBtn" type="button">
+            <span class="mode-icon">🃏</span>
+            <div class="mode-text">
+              <strong>Flashcards</strong>
+              <small>Flip cards &amp; swipe confidence</small>
+            </div>
+            <span class="mode-arrow">→</span>
+          </button>
+
+          <button class="mode-card" id="launchTypeBtn" type="button">
+            <span class="mode-icon">⌨️</span>
+            <div class="mode-text">
+              <strong>Type-the-Word Recall</strong>
+              <small>Active spelling from definition</small>
+            </div>
+            <span class="mode-arrow">→</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- QUIZ VIEW -->
+      <section id="view-quiz" class="view" aria-label="Multiple-Choice Quiz">
+        <div class="panel compact-controls">
+          <div class="control-row">
+            <label>
+              <span>Mode</span>
+              <select id="quizModeSelect" class="select-input">
+                <option value="word-to-meaning">Word → Meaning</option>
+                <option value="meaning-to-word">Meaning → Word</option>
+                <option value="mixed">Mixed</option>
+                <option value="synonym">Synonym Match</option>
+              </select>
+            </label>
+            <label>
+              <span>Length</span>
+              <select id="quizLengthSelect" class="select-input">
+                <option value="10">10 Questions</option>
+                <option value="20">20 Questions</option>
+                <option value="all">All in Scope</option>
+              </select>
+            </label>
+          </div>
+          <button class="primary-btn full-width" id="startQuizBtn" type="button">Start New Quiz</button>
+        </div>
+
+        <div id="quizActiveCard" class="study-card hidden">
+          <div class="study-meta">
+            <span class="badge" id="quizCounter">1 / 10</span>
+            <span class="badge subtle" id="quizPageBadge">Page 1</span>
+            <span class="score-pill" id="quizScorePill">0 correct</span>
+          </div>
+          <div class="meter"><div class="meter-fill" id="quizProgressFill"></div></div>
+
+          <div class="prompt-box">
+            <span class="prompt-label" id="quizPromptType">What does this word mean?</span>
+            <div class="prompt-main-row">
+              <h2 class="prompt-text" id="quizPromptText">—</h2>
+              <button class="speak-btn hidden" id="quizSpeakBtn" type="button" aria-label="Pronounce word" title="Pronounce">🔊</button>
+            </div>
+          </div>
+
+          <div class="choices-list" id="quizChoices"></div>
+
+          <div id="quizFeedback" class="feedback-box hidden">
+            <p id="quizFeedbackTitle"></p>
+            <div id="quizSynonymsRow" class="chip-row"></div>
+            <button class="primary-btn full-width" id="quizNextBtn" type="button">Next Question →</button>
+          </div>
+        </div>
+
+        <div id="quizSummaryCard" class="study-card hidden">
+          <div class="summary-header">
+            <span class="summary-emoji" id="quizSummaryEmoji">🎉</span>
+            <h2 id="quizSummaryTitle">Session Complete!</h2>
+            <p id="quizSummarySubtitle"></p>
+          </div>
+          <div id="quizMissedList" class="missed-list"></div>
+          <div class="summary-actions">
+            <button class="primary-btn hidden" id="retryMissedBtn" type="button">Retry Missed Words</button>
+            <button class="secondary-btn" id="restartQuizBtn" type="button">New Quiz</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- FLASHCARDS VIEW -->
+      <section id="view-cards" class="view" aria-label="Flashcards">
+        <div class="panel card-toolbar">
+          <span class="badge" id="cardsCounter">0 / 0</span>
+          <div class="toolbar-right">
+            <button class="pill-btn" id="shuffleCardsBtn" type="button">Shuffle</button>
+            <button class="pill-btn" id="resetCardsBtn" type="button">Restart</button>
+          </div>
+        </div>
+
+        <div id="flashcardStage" class="flashcard-stage">
+          <div class="flashcard" id="flashcardEl" tabindex="0" role="button" aria-label="Flip flashcard">
+            <div class="flashcard-inner">
+              <div class="flashcard-face flashcard-front">
+                <div class="card-top-row">
+                  <span class="badge subtle" id="cardPageBadge">Page 1</span>
+                  <span class="mastery-tag" id="cardMasteryTag">Unseen</span>
+                </div>
+                <div class="card-center">
+                  <h2 class="card-word" id="cardWord">—</h2>
+                  <button class="speak-btn large" id="cardSpeakBtn" type="button" aria-label="Pronounce word">🔊 Listen</button>
+                </div>
+                <span class="tap-hint">Tap card to flip • Swipe left/right</span>
+              </div>
+
+              <div class="flashcard-face flashcard-back">
+                <div class="card-top-row">
+                  <span class="badge subtle" id="cardBackWord">—</span>
+                  <span class="badge" id="cardBackPage">Page 1</span>
+                </div>
+                <div class="card-center">
+                  <p class="card-meaning" id="cardMeaning">—</p>
+                  <div class="chip-row centered" id="cardSynonyms"></div>
+                </div>
+                <span class="tap-hint">Rate how well you knew it below</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rating-bar">
+            <button class="rate-btn again" id="rateAgainBtn" type="button">Again<span>Reset</span></button>
+            <button class="rate-btn hard" id="rateHardBtn" type="button">Hard<span>Keep</span></button>
+            <button class="rate-btn good" id="rateGoodBtn" type="button">Got It<span>Level Up</span></button>
+          </div>
+        </div>
+
+        <div id="cardsEmptyState" class="study-card hidden">
+          <h2>No words in this scope</h2>
+          <p class="muted">Change your Study Scope on Home to practice more words.</p>
+        </div>
+      </section>
+
+      <!-- TYPE RECALL VIEW -->
+      <section id="view-type" class="view" aria-label="Type-the-Word Recall">
+        <div class="panel card-toolbar">
+          <span class="badge" id="typeCounter">0 / 0</span>
+          <div class="toolbar-right">
+            <span class="score-pill" id="typeScorePill">0 correct</span>
+            <button class="pill-btn" id="restartTypeBtn" type="button">Restart</button>
+          </div>
+        </div>
+
+        <div id="typeActiveCard" class="study-card">
+          <div class="study-meta">
+            <span class="badge subtle" id="typePageBadge">Page 1</span>
+            <button class="pill-btn" id="typeHintBtn" type="button">💡 Hint</button>
+          </div>
+          <div class="prompt-box">
+            <span class="prompt-label">Type the word that matches this definition</span>
+            <p class="prompt-definition" id="typeMeaningText">—</p>
+            <p class="hint-text hidden" id="typeHintText"></p>
+          </div>
+
+          <form id="typeForm" class="type-form" autocomplete="off">
+            <input
+              id="typeAnswerInput"
+              class="text-input large-input"
+              type="text"
+              placeholder="Type your answer..."
+              autocapitalize="none"
+              autocorrect="off"
+              spellcheck="false"
+            />
+            <div class="type-actions">
+              <button class="primary-btn" id="typeSubmitBtn" type="submit">Check</button>
+              <button class="secondary-btn" id="typeRevealBtn" type="button">Show Answer</button>
+            </div>
+          </form>
+
+          <div id="typeFeedback" class="feedback-box hidden">
+            <div class="feedback-row">
+              <p id="typeFeedbackTitle"></p>
+              <button class="speak-btn" id="typeSpeakBtn" type="button" aria-label="Pronounce word">🔊</button>
+            </div>
+            <div id="typeSynonymsRow" class="chip-row"></div>
+            <button class="primary-btn full-width" id="typeNextBtn" type="button">Next Word →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- WORD BANK VIEW -->
+      <section id="view-words" class="view" aria-label="Word Bank">
+        <div class="panel search-panel">
+          <input
+            id="wordSearchInput"
+            class="text-input"
+            type="search"
+            placeholder="Search word, meaning, or synonym..."
+          />
+          <div class="control-row">
+            <select id="wordPageFilter" class="select-input">
+              <option value="all">All Pages</option>
+            </select>
+            <select id="wordStatusFilter" class="select-input">
+              <option value="all">All Mastery</option>
+              <option value="unseen">Unseen</option>
+              <option value="learning">Learning</option>
+              <option value="mastered">Mastered</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="word-list-meta">
+          <span id="wordListCount">0 words</span>
+        </div>
+
+        <div id="wordBankList" class="word-bank-list"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <button class="nav-btn active" data-view="home" type="button">
+        <span class="nav-icon">🏠</span>
+        <span>Home</span>
+      </button>
+      <button class="nav-btn" data-view="quiz" type="button">
+        <span class="nav-icon">🎯</span>
+        <span>Quiz</span>
+      </button>
+      <button class="nav-btn" data-view="cards" type="button">
+        <span class="nav-icon">🃏</span>
+        <span>Cards</span>
+      </button>
+      <button class="nav-btn" data-view="type" type="button">
+        <span class="nav-icon">⌨️</span>
+        <span>Type</span>
+      </button>
+      <button class="nav-btn" data-view="words" type="button">
+        <span class="nav-icon">📚</span>
+        <span>Words</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ADD WORD MODAL -->
+  <div id="addWordModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="addModalTitle">Add Daily Word</h2>
+        <button class="icon-btn" id="closeAddModalBtn" type="button" aria-label="Close modal">✕</button>
+      </div>
+      <form id="addWordForm" class="modal-form">
+        <label>
+          <span>Word *</span>
+          <input id="newWordInput" class="text-input" type="text" required placeholder="e.g. Ubiquitous" />
+        </label>
+        <label>
+          <span>Meaning *</span>
+          <textarea id="newMeaningInput" class="text-input" rows="3" required placeholder="Present, appearing, or found everywhere."></textarea>
+        </label>
+        <div class="control-row">
+          <label>
+            <span>Synonyms (comma-separated)</span>
+            <input id="newSynonymsInput" class="text-input" type="text" placeholder="Omnipresent, Pervasive" />
+          </label>
+          <label>
+            <span>Page / Set</span>
+            <input id="newPageInput" class="text-input" type="number" min="1" value="10" />
+          </label>
+        </div>
+        <p id="addWordError" class="error-text hidden"></p>
+        <button class="primary-btn full-width" type="submit">Save to Word Bank</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
